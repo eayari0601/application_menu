@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:application_menu/Models/meal.dart';
 import 'package:application_menu/Screens/meal_detail_screen.dart';
+import 'package:application_menu/service/MealProvider.dart';
 
 class MealItem extends StatelessWidget {
   const MealItem({
     super.key,
     required this.meal,
-    required this.toggleFavorite,
-    required this.favoriteMeals,
   });
 
   final Meal meal;
-  final Function(Meal) toggleFavorite;
-  final List<Meal> favoriteMeals;
 
   String _getComplexity() {
     switch (meal.complexity) {
@@ -25,26 +23,46 @@ class MealItem extends StatelessWidget {
     }
   }
 
+  void _showSnackBarWithUndo(BuildContext context, bool wasAdded) {
+    final mealsServices = Provider.of<MealProvider>(context, listen: false);
+    
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          wasAdded 
+            ? '${meal.title} ajouté aux favoris!' 
+            : '${meal.title} retiré des favoris!',
+        ),
+        duration: const Duration(seconds: 3),
+        action: SnackBarAction(
+          label: 'ANNULER',
+          textColor: Colors.yellow,
+          onPressed: () {
+            mealsServices.undoLastAction();
+          },
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    bool isFavorite = favoriteMeals.contains(meal);
+    final mealsServices = Provider.of<MealProvider>(context);
+    final isFavorite = mealsServices.isFavorite(meal);
 
     return InkWell(
       onTap: () {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (ctx) => MealDetailScreen(
-              meal: meal,
-              toggleFavorite: toggleFavorite,
-              favoriteMeals: favoriteMeals,
-            ),
+            builder: (ctx) => MealDetailScreen(meal: meal),
           ),
         );
       },
       child: Card(
         elevation: 2,
         clipBehavior: Clip.hardEdge,
-        margin: EdgeInsets.all(8),
+        margin: const EdgeInsets.all(8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         child: Stack(
           children: [
@@ -58,7 +76,7 @@ class MealItem extends StatelessWidget {
               top: 10,
               right: 10,
               child: Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Colors.black54,
                   shape: BoxShape.circle,
                 ),
@@ -68,7 +86,10 @@ class MealItem extends StatelessWidget {
                     color: Colors.yellow,
                     size: 24,
                   ),
-                  onPressed: () => toggleFavorite(meal),
+                  onPressed: () {
+                    mealsServices.toggleFavorite(meal);
+                    _showSnackBarWithUndo(context, !isFavorite);
+                  },
                 ),
               ),
             ),
@@ -77,51 +98,51 @@ class MealItem extends StatelessWidget {
               left: 0,
               right: 0,
               child: Container(
-                padding: EdgeInsets.all(8),
+                padding: const EdgeInsets.all(8),
                 color: Colors.black.withAlpha(180),
                 child: Column(
                   children: [
                     Text(
                       meal.title,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 20,
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.alarm_sharp, color: Colors.white),
-                            SizedBox(width: 8),
+                            const Icon(Icons.alarm_sharp, color: Colors.white),
+                            const SizedBox(width: 8),
                             Text(
                               "${meal.duration}m",
-                              style: TextStyle(color: Colors.white),
+                              style: const TextStyle(color: Colors.white),
                             ),
                           ],
                         ),
                         Row(
                           children: [
-                            Icon(Icons.settings_applications_outlined,
+                            const Icon(Icons.settings_applications_outlined,
                                 color: Colors.white),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Text(
                               "${meal.steps.length}",
-                              style: TextStyle(color: Colors.white),
+                              style: const TextStyle(color: Colors.white),
                             ),
                           ],
                         ),
                         Row(
                           children: [
-                            Icon(Icons.ac_unit, color: Colors.white),
-                            SizedBox(width: 8),
+                            const Icon(Icons.ac_unit, color: Colors.white),
+                            const SizedBox(width: 8),
                             Text(
                               _getComplexity(),
-                              style: TextStyle(color: Colors.white),
+                              style: const TextStyle(color: Colors.white),
                             ),
                           ],
                         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:application_menu/Screens/categories_screen.dart';
+import 'package:provider/provider.dart';
 import 'package:application_menu/Screens/tab_screen.dart';
+import 'package:application_menu/service/MealProvider.dart';
 
 void main() {
   runApp(const MyApp());
@@ -11,16 +12,16 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          brightness: Brightness.dark,
-          seedColor: Colors.deepPurple,
+    return ChangeNotifierProvider(
+      create: (context) => MealProvider(),
+      child: MaterialApp(
+        title: 'Menu App',
+        theme: ThemeData(
+          primarySwatch: Colors.blue,
+          fontFamily: 'Raleway',
         ),
+        home: const TabScreen(),
       ),
-      home: const TabScreen(),
     );
   }
 }

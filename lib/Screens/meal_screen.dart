@@ -1,25 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:application_menu/Models/meal.dart';
 import 'package:application_menu/Widgets/meal_item.dart';
+import 'package:application_menu/service/MealProvider.dart';
 
 class MealsScreen extends StatelessWidget {
   const MealsScreen({
     required this.meals,
-    required this.toggleFavorite,
-    required this.favoriteMeals,
     super.key,
   });
 
   final List<Meal> meals;
-  final Function(Meal) toggleFavorite;
-  final List<Meal> favoriteMeals;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Meals')),
+      appBar: AppBar(title: const Text('Meals')),
       body: meals.isEmpty
-          ? Center(
+          ? const Center(
               child: Text(
                 'No meals found!',
                 style: TextStyle(fontSize: 18),
@@ -28,11 +26,7 @@ class MealsScreen extends StatelessWidget {
           : SingleChildScrollView(
               child: Column(
                 children: meals
-                    .map((element) => MealItem(
-                          meal: element,
-                          toggleFavorite: toggleFavorite,
-                          favoriteMeals: favoriteMeals,
-                        ))
+                    .map((meal) => MealItem(meal: meal))
                     .toList(),
               ),
             ),

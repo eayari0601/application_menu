@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:application_menu/Screens/categories_screen.dart';
 import 'package:application_menu/Screens/faviorites_screen.dart';
-import 'package:application_menu/Models/meal.dart';
+import 'package:application_menu/service/MealProvider.dart';
 
 class TabScreen extends StatefulWidget {
   const TabScreen({super.key});
@@ -11,62 +11,36 @@ class TabScreen extends StatefulWidget {
 }
 
 class _TabScreenState extends State<TabScreen> {
-  String _pageTitle = 'Categories';
-  Widget _currentPage = CategoriesScreen(
-    toggleFavorite: (Meal meal) {},
-    favoriteMeals: [],
-  );
-  List<Meal> _favoriteMeals = [];
+  int _selectedIndex = 0;
 
-  void _onchangePage(int index) {
-    if (index == 0) {
-      setState(() {
-        _pageTitle = 'Categories';
-        _currentPage = CategoriesScreen(
-          toggleFavorite: _toggleFavorite,
-          favoriteMeals: _favoriteMeals,
-        );
-      });
-    } else {
-      setState(() {
-        _pageTitle = 'Favorites';
-        _currentPage = FavioritesScreen(
-          meals: _favoriteMeals,
-          toggleFavorite: _toggleFavorite,
-          favoriteMeals: _favoriteMeals,
-        );
-      });
-    }
-  }
+  final List<Map<String, Object>> _pages = [
+    {
+      'title': 'Categories',
+      'page': const CategoriesScreen(),
+    },
+    {
+      'title': 'Favorites',
+      'page': const FavoritesScreen(),
+    },
+  ];
 
-  void _toggleFavorite(Meal meal) {
+  void _onChangePage(int index) {
     setState(() {
-      if (_favoriteMeals.contains(meal)) {
-        _favoriteMeals.remove(meal);
-      } else {
-        _favoriteMeals.add(meal);
-      }
+      _selectedIndex = index;
     });
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _currentPage = CategoriesScreen(
-      toggleFavorite: _toggleFavorite,
-      favoriteMeals: _favoriteMeals,
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_pageTitle)),
-      body: _currentPage,
+      appBar: AppBar(
+        title: Text(_pages[_selectedIndex]['title'] as String),
+      ),
+      body: _pages[_selectedIndex]['page'] as Widget,
       bottomNavigationBar: BottomNavigationBar(
-        onTap: _onchangePage,
-        currentIndex: 0,
-        items: [
+        onTap: _onChangePage,
+        currentIndex: _selectedIndex,
+        items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.category),
             label: 'Categories',
